@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignVerify Pro — Signature Comparison & Verification</title>
+    <style>
+        /* ============================================
+           CSS RESET & BASE STYLES
+           ============================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #1a56db;
+            --primary-light: #3b82f6;
+            --primary-dark: #1e40af;
+            --primary-bg: #eff6ff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
+            --shadow: 0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px -1px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================================
+           HEADER / NAVBAR
+           ============================================ */
+        .navbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--gray-900);
+        }
+
+        .navbar-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .navbar-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .navbar-title span {
+            color: var(--primary);
+        }
+
+        .navbar-subtitle {
+            font-size: 0.7rem;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-badge {
+            background: var(--primary-bg);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* ============================================
+           MAIN CONTAINER
+           ============================================ */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ============================================
+           UPLOAD SECTION
+           ============================================ */
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-card {
+            background: var(--white);
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-card:hover {
+            border-color: var(--primary-light);
+            background: var(--primary-bg);
+        }
+
+        .upload-card.has-image {
+            border-style: solid;
+            border-color: var(--primary-light);
+            padding: 1rem;
+        }
+
+        .upload-card.reference {
+            border-color: var(--gray-300);
+        }
+
+        .upload-card.reference.has-image {
+            border-color: var(--primary);
+        }
+
+        .upload-card.test.has-image {
+            border-color: var(--primary-light);
+        }
+
+        .upload-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .upload-label .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .upload-label .dot.reference { background: var(--primary); }
+        .upload-label .dot.test { background: var(--primary-light); }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gray-400);
+            transition: var(--transition);
+        }
+
+        .upload-card:hover .upload-icon {
+            color: var(--primary-light);
+            transform: scale(1.05);
+        }
+
+        .upload-text {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-text strong {
+            color: var(--primary);
+        }
+
+        .upload-hint {
+            color: var(--gray-400);
+            font-size: 0.75rem;
+        }
+
+        .upload-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            border-radius: var(--radius);
+            background: var(--gray-50);
+        }
+
+        .upload-preview-container {
+            position: relative;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--danger);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            opacity: 0;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+        }
+
+        .upload-card:hover .remove-btn {
+            opacity: 1;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* ============================================
+           ACTION BAR
+           ============================================ */
+        .action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: var(--white);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+        }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 2px 8px rgba(26, 86, 219, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(26, 86, 219, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-400);
+        }
+
+        .btn-secondary.active {
+            background: var(--primary-bg);
+            color: var(--primary);
+            border-color: var(--primary-light);
+        }
+
+        .btn-danger {
+            background: var(--white);
+            color: var(--danger);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+        }
+
+        .btn-export {
+            background: var(--gray-800);
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: var(--gray-900);
+        }
+
+        .btn-icon {
+            font-size: 1rem;
+        }
+
+        /* ============================================
+           RESULTS PANEL
+           ============================================ */
+        .results-panel {
+            display: none;
+            grid-template-columns: 300px 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-panel.visible {
+            display: grid;
+        }
+
+        /* Score Card */
+        .score-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .score-ring-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+
+        .score-ring {
+            width: 180px;
+            height: 180px;
+            transform: rotate(-90deg);
+        }
+
+        .score-ring-bg {
+            fill: none;
+            stroke: var(--gray-200);
+            stroke-width: 10;
+        }
+
+        .score-ring-fill {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.5s ease;
+        }
+
+        .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--gray-900);
+        }
+
+        .score-unit {
+            font-size: 1.25rem;
+            font-weight: 400;
+            color: var(--gray-400);
+        }
+
+        .score-subtitle {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .status-match {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-warning {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid #fde68a;
+        }
+
+        .status-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .metrics-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .metric-item:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .metric-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--gray-200);
+            border-radius: 2px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+
+        /* ============================================
+           COMPARISON CANVAS AREA
+           ============================================ */
+        .comparison-area {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .comparison-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+        }
+
+        .comparison-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .comparison-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-label {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100px;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--gray-300);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            cursor: grab;
+            background: repeating-conic-gradient(var(--gray-100) 0% 25%, var(--white) 0% 50%) 50% / 20px 20px;
+        }
+
+        .canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .canvas-container canvas {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .zoom-controls {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 10;
+        }
+
+        .zoom-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
+            background: var(--white);
+            border: 1px solid var(--gray-300);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: var(--gray-600);
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .zoom-btn:hover {
+            background: var(--gray-50);
+            color: var(--primary);
+        }
+
+        .zoom-level {
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--gray-500);
+            font-weight: 600;
+            padding: 2px 0;
+        }
+
+        /* ============================================
+           SIDE-BY-SIDE VIEW
+           ============================================ */
+        .side-by-side {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .side-by-side.visible {
+            display: grid;
+        }
+
+        .side-panel {
+            padding: 1rem;
+            text-align: center;
+            border-right: 1px solid var(--gray-200);
+        }
+
+        .side-panel:last-child {
+            border-right: none;
+        }
+
+        .side-panel-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+
+        .side-panel canvas {
+            max-width: 100%;
+            border-radius: var(--radius);
+            background: var(--gray-50);
+        }
+
+        /* ============================================
+           PLACEHOLDER / EMPTY STATE
+           ============================================ */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            color: var(--gray-400);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .empty-state-hint {
+            font-size: 0.825rem;
+            color: var(--gray-400);
+            margin-top: 0.5rem;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-400);
+            font-size: 0.75rem;
+            border-top: 1px solid var(--gray-200);
+            margin-top: 2rem;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* ============================================
+           LOADING SPINNER
+           ============================================ */
+        .spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--gray-200);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ============================================
+           TOOLTIP
+           ============================================ */
+        .tooltip-wrapper {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .tooltip-wrapper .tooltip-text {
+            visibility: hidden;
+            background: var(--gray-800);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 50;
+        }
+
+        .tooltip-wrapper:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* ============================================
+           PROGRESS BAR FOR ANALYSIS
+           ============================================ */
+        .analysis-progress {
+            display: none;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+            text-align: center;
+        }
+
+        .analysis-progress.visible {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--gray-200);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        .progress-step {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            margin-top: 0.5rem;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media (max-width: 1024px) {
+            .results-panel.visible {
+                grid-template-columns: 1fr;
+            }
+
+            .score-card {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .upload-section {
+                grid-template-columns: 1fr;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .action-group {
+                justify-content: center;
+            }
+
+            .navbar {
+                padding: 0 1rem;
+            }
+
+            .navbar-subtitle {
+                display: none;
+            }
+
+            .side-by-side.visible {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-header {
+                flex-direction: column;
+                gap: 0.75rem;
+                align-items: flex-start;
+            }
+
+            .canvas-container {
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .btn {
+                padding: 8px 14px;
+                font-size: 0.8rem;
+            }
+
+            .score-ring-container {
+                width: 140px;
+                height: 140px;
+            }
+
+            .score-ring {
+                width: 140px;
+                height: 140px;
+            }
+
+            .score-value {
+                font-size: 2rem;
+            }
+        }
+
+        /* ============================================
+           MOCK SIGNATURE GENERATION STYLES
+           ============================================ */
+        .mock-notice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.75rem 1rem;
+            background: var(--primary-bg);
+            border: 1px solid #bfdbfe;
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .mock-notice-icon {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- ============================================
+         NAVIGATION BAR
+         ============================================ -->
+    <nav class="navbar">
+        <a href="#" class="navbar-brand">
+            <div class="navbar-logo">SV</div>
+            <div>
+                <div class="navbar-title">Sign<span>Verify</span> Pro</div>
+                <div class="navbar-subtitle">Signature Verification System</div>
+            </div>
+        </a>
+        <div class="navbar-actions">
+            <span class="navbar-badge">🔒 Client-Side Only</span>
+            <span class="navbar-badge">v2.0</span>
+        </div>
+    </nav>
+
+    <!-- ============================================
+         MAIN CONTENT
+         ============================================ -->
+    <div class="container">
+
+        <!-- Mock Data Notice -->
+        <div class="mock-notice" id="mockNotice">
+            <span class="mock-notice-icon">ℹ️</span>
+            <span>Demo mode active — sample signatures are loaded for demonstration. Upload your own signatures to begin a real comparison.</span>
+        </div>
+
+        <!-- UPLOAD SECTION -->
+        <section class="upload-section">
+            <!-- Reference Signature -->
+            <div class="upload-card reference" id="refCard" onclick="document.getElementById('refInput').click()">
+                <input type="file" id="refInput" accept="image/png,image/jpg,image/jpeg" onchange="handleUpload(event, 'reference')">
+                <div class="upload-label">
+                    <span class="dot reference"></span>
+                    Reference Signature (Authorized)
+                </div>
+                <div id="refPlaceholder">
+                    <div class="upload-icon">✍️</div>
+                    <div class="upload-text"><strong>Click to upload</strong> or drag & drop</div>
+                    <div class="upload-hint">PNG, JPG, JPEG — Max 10MB</div>
+                </div>
+                <div id="refPreview" class="upload-preview-container" style="display:none;">
+                    <img id="refImage" class="upload-preview" alt="Reference Signature">
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeImage('reference')" title="Remove">✕</button>
+                </div>
+            </div>
+
+            <!-- Test Signature -->
+            <div class="upload-card test" id="testCard" onclick="document.getElementById('testInput').click()">
+                <input type="file" id="testInput" accept="image/png,image/jpg,image/jpeg" onchange="handleUpload(event, 'test')">
+                <div class="upload-label">
+                    <span class="dot test"></span>
+                    Test Signature (To Verify)
+                </div>
+                <div id="testPlaceholder">
+                    <div class="upload-icon">🔍</div>
+                    <div class="upload-text"><strong>Click to upload</strong> or drag & drop</div>
+                    <div class="upload-hint">PNG, JPG, JPEG — Max 10MB</div>
+                </div>
+                <div id="testPreview" class="upload-preview-container" style="display:none;">
+                    <img id="testImage" class="upload-preview" alt="Test Signature">
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeImage('test')" title="Remove">✕</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACTION BAR -->
+        <div class="action-bar">
+            <div class="action-group">
+                <button class="btn btn-primary" id="compareBtn" onclick="startComparison()" disabled>
+                    <span class="btn-icon">⚡</span> Compare Signatures
+                </button>
+                <button class="btn btn-secondary" id="loadMockBtn" onclick="loadMockSignatures()">
+                    <span class="btn-icon">📋</span> Load Samples
+                </button>
+                <button class="btn btn-danger" onclick="resetAll()">
+                    <span class="btn-icon">🔄</span> Reset
+                </button>
+            </div>
+            <div class="action-group" id="viewControls" style="display:none;">
+                <button class="btn btn-secondary active" id="overlayBtn" onclick="setView('overlay')">
+                    <span class="btn-icon">📐</span> Overlay
+                </button>
+                <button class="btn btn-secondary" id="heatmapBtn" onclick="setView('heatmap')">
+                    <span class="btn-icon">🌡️</span> Heatmap
+                </button>
+                <button class="btn btn-secondary" id="sideBySideBtn" onclick="setView('sidebyside')">
+                    <span class="btn-icon">↔️</span> Side by Side
+                </button>
+                <div class="tooltip-wrapper">
+                    <button class="btn btn-export" onclick="exportResult()">
+                        <span class="btn-icon">📥</span> Export
+                    </button>
+                    <span class="tooltip-text">Export as PNG image</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYSIS PROGRESS -->
+        <div class="analysis-progress" id="analysisProgress">
+            <div class="spinner" style="display:inline-block; margin-bottom:1rem;"></div>
+            <div class="progress-text">Analyzing signatures...</div>
+            <div class="progress-step" id="progressStep">Preprocessing images...</div>
+            <div class="progress-bar">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- RESULTS PANEL -->
+        <div class="results-panel" id="resultsPanel">
+            <!-- Score Card -->
+            <div class="score-card" id="scoreCard">
+                <div class="score-ring-container">
+                    <svg class="score-ring" viewBox="0 0 180 180">
+                        <circle class="score-ring-bg" cx="90" cy="90" r="78"/>
+                        <circle class="score-ring-fill" id="scoreRing" cx="90" cy="90" r="78"
+                                stroke-dasharray="490" stroke-dashoffset="490"/>
+                    </svg>
+                    <div class="score-text">
+                        <div class="score-value" id="scoreValue">0<span class="score-unit">%</span></div>
+                        <div class="score-subtitle">SIMILARITY</div>
+                    </div>
+                </div>
+
+                <div class="status-badge" id="statusBadge">—</div>
+
+                <div class="metrics-list">
+                    <div class="metric-item">
+                        <span class="metric-label">Structural Similarity</span>
+                        <span class="metric-value" id="metricStructural">—</span>
+                    </div>
+                    <div class="metric-item">
+                        <div style="width:100%">
+                            <div style="display:flex;justify-content:space-between;">
+                                <span class="metric-label">Pixel Match</span>
+                                <span class="metric-value" id="metricPixel">—</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" id="metricPixelBar" style="width:0%;background:var(--primary);"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div style="width:100%">
+                            <div style="display:flex;justify-content:space-between;">
+                                <span class="metric-label">Stroke Consistency</span>
+                                <span class="metric-value" id="metricStroke">—</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" id="metricStrokeBar" style="width:0%;background:var(--primary-light);"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div style="width:100%">
+                            <div style="display:flex;justify-content:space-between;">
+                                <span class="metric-label">Contour Match</span>
+                                <span class="metric-value" id="metricContour">—</span>
+                            </div>
+                            <div class="metric-bar">
+                                <div class="metric-bar-fill" id="metricContourBar" style="width:0%;background:var(--success);"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Deviation</span>
+                        <span class="metric-value" id="metricDeviation" style="color:var(--danger);">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Area -->
+            <div class="comparison-area">
+                <div class="comparison-header">
+                    <span class="comparison-title" id="comparisonTitle">Overlay Comparison</span>
+                    <div class="comparison-controls">
+                        <div class="slider-group" id="opacityControl">
+                            <span class="slider-label">Opacity</span>
+                            <input type="range" class="slider" id="opacitySlider" min="0" max="100" value="50" oninput="updateOpacity(this.value)">
+                            <span class="slider-label" id="opacityValue">50%</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Overlay / Heatmap Canvas -->
+                <div class="canvas-container" id="canvasContainer">
+                    <canvas id="comparisonCanvas"></canvas>
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" onclick="zoomIn()" title="Zoom In">+</button>
+                        <div class="zoom-level" id="zoomLevel">100%</div>
+                        <button class="zoom-btn" onclick="zoomOut()" title="Zoom Out">−</button>
+                        <button class="zoom-btn" onclick="resetZoom()" title="Reset" style="font-size:0.75rem;">⟲</button>
+                    </div>
+                </div>
+                <!-- Side by Side -->
+                <div class="side-by-side" id="sideBySideView">
+                    <div class="side-panel">
+                        <div class="side-panel-label">Reference</div>
+                        <canvas id="sideRefCanvas"></canvas>
+                    </div>
+                    <div class="side-panel">
+                        <div class="side-panel-label">Test</div>
+                        <canvas id="sideTestCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State (shown when no comparison) -->
+        <div id="emptyState" class="empty-state" style="display:none;">
+            <div class="empty-state-icon">📝</div>
+            <div class="empty-state-text">Upload both signatures and click "Compare" to begin analysis</div>
+            <div class="empty-state-hint">Results will appear here with detailed metrics and visual comparison</div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>SignVerify Pro — Client-Side Signature Verification Demo &nbsp;|&nbsp; No data is uploaded or stored &nbsp;|&nbsp; All processing happens in your browser</p>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT
+         ============================================ -->
+    <script>
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        const state = {
+            referenceImage: null,    // Image object for reference
+            testImage: null,         // Image object for test
+            refImageData: null,      // Canvas ImageData for reference
+            testImageData: null,     // Canvas ImageData for test
+            comparisonDone: false,
+            currentView: 'overlay',  // 'overlay' | 'heatmap' | 'sidebyside'
+            opacity: 50,
+            zoom: 1,
+            panX: 0,
+            panY: 0,
+            isPanning: false,
+            panStartX: 0,
+            panStartY: 0,
+            analysisResults: null,
+            canvasWidth: 600,
+            canvasHeight: 300,
+            diffData: null,          // Difference pixel data for heatmap
+            isMock: false
+        };
+
+        // ============================================
+        // IMAGE UPLOAD HANDLING
+        // ============================================
+        function handleUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                alert('Please upload a PNG, JPG, or JPEG image.');
+                return;
+            }
+
+            // Validate file size (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size must be under 10MB.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    if (type === 'reference') {
+                        state.referenceImage = img;
+                        document.getElementById('refImage').src = e.target.result;
+                        document.getElementById('refPlaceholder').style.display = 'none';
+                        document.getElementById('refPreview').style.display = 'block';
+                        document.getElementById('refCard').classList.add('has-image');
+                    } else {
+                        state.testImage = img;
+                        document.getElementById('testImage').src = e.target.result;
+                        document.getElementById('testPlaceholder').style.display = 'none';
+                        document.getElementById('testPreview').style.display = 'block';
+                        document.getElementById('testCard').classList.add('has-image');
+                    }
+                    updateCompareButton();
+                    state.isMock = false;
+                    document.getElementById('mockNotice').style.display = 'none';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage(type) {
+            if (type === 'reference') {
+                state.referenceImage = null;
+                document.getElementById('refInput').value = '';
+                document.getElementById('refPlaceholder').style.display = 'block';
+                document.getElementById('refPreview').style.display = 'none';
+                document.getElementById('refCard').classList.remove('has-image');
+            } else {
+                state.testImage = null;
+                document.getElementById('testInput').value = '';
+                document.getElementById('testPlaceholder').style.display = 'block';
+                document.getElementById('testPreview').style.display = 'none';
+                document.getElementById('testCard').classList.remove('has-image');
+            }
+            updateCompareButton();
+        }
+
+        function updateCompareButton() {
+            const btn = document.getElementById('compareBtn');
+            btn.disabled = !(state.referenceImage && state.testImage);
+        }
+
+        // ============================================
+        // MOCK SIGNATURE GENERATION
+        // ============================================
+        function generateMockSignature(canvas, type) {
+            /**
+             * Generates a realistic-looking signature on the canvas.
+             * 'type' controls variation:
+             *   - 'reference': base signature
+             *   - 'test': slightly varied version of the same signature
+             */
+            const ctx = canvas.getContext('2d');
+            canvas.width = 500;
+            canvas.height = 200;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Common seed for both - pseudo-random but deterministic
+            const seed = 42;
+
+            // Simple seeded random
+            function seededRandom(s) {
+                let x = Math.sin(s) * 10000;
+                return x - Math.floor(x);
+            }
+
+            ctx.strokeStyle = '#1a1a2e';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Base signature points (cursive-like path)
+            const basePoints = [
+                {x: 50, y: 140},
+                {x: 70, y: 80},
+                {x: 90, y: 50},
+                {x: 120, y: 70},
+                {x: 110, y: 120},
+                {x: 130, y: 140},
+                {x: 155, y: 80},
+                {x: 175, y: 60},
+                {x: 195, y: 90},
+                {x: 185, y: 130},
+                {x: 210, y: 140},
+                {x: 240, y: 70},
+                {x: 260, y: 55},
+                {x: 280, y: 80},
+                {x: 290, y: 110},
+                {x: 310, y: 130},
+                {x: 340, y: 90},
+                {x: 360, y: 60},
+                {x: 380, y: 80},
+                {x: 390, y: 120},
+                {x: 410, y: 140},
+                {x: 430, y: 100},
+                {x: 450, y: 130},
+            ];
+
+            let points = basePoints.map((p, i) => {
+                if (type === 'test') {
+                    // Add slight random deviation for test signature
+                    const dx = (seededRandom(seed + i * 3) - 0.5) * 14;
+                    const dy = (seededRandom(seed + i * 7) - 0.5) * 12;
+                    return { x: p.x + dx, y: p.y + dy };
+                }
+                return { ...p };
+            });
+
+            // Draw signature using quadratic curves for smoothness
+            ctx.beginPath();
+            ctx.lineWidth = type === 'test' ? 2.2 : 2.5;
+            ctx.moveTo(points[0].x, points[0].y);
+
+            for (let i = 1; i < points.length - 1; i++) {
+                const cpx = (points[i].x + points[i + 1].x) / 2;
+                const cpy = (points[i].y + points[i + 1].y) / 2;
+                ctx.quadraticCurveTo(points[i].x, points[i].y, cpx, cpy);
+            }
+            ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
+            ctx.stroke();
+
+            // Add underline flourish
+            ctx.beginPath();
+            ctx.lineWidth = 1.5;
+            const underY = type === 'test' ? 155 : 152;
+            ctx.moveTo(40, underY);
+            ctx.quadraticCurveTo(200, underY + (type === 'test' ? 12 : 10), 420, underY - 5);
+            ctx.stroke();
+
+            // Add a small dot
+            ctx.beginPath();
+            ctx.arc(type === 'test' ? 233 : 230, type === 'test' ? 50 : 48, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fill();
+
+            return canvas;
+        }
+
+        function loadMockSignatures() {
+            // Generate mock signatures
+            const refCanvas = document.createElement('canvas');
+            const testCanvas = document.createElement('canvas');
+
+            generateMockSignature(refCanvas, 'reference');
+            generateMockSignature(testCanvas, 'test');
+
+            // Convert to images
+            const refImg = new Image();
+            refImg.onload = function() {
+                state.referenceImage = refImg;
+                document.getElementById('refImage').src = refImg.src;
+                document.getElementById('refPlaceholder').style.display = 'none';
+                document.getElementById('refPreview').style.display = 'block';
+                document.getElementById('refCard').classList.add('has-image');
+                updateCompareButton();
+            };
+            refImg.src = refCanvas.toDataURL();
+
+            const testImg = new Image();
+            testImg.onload = function() {
+                state.testImage = testImg;
+                document.getElementById('testImage').src = testImg.src;
+                document.getElementById('testPlaceholder').style.display = 'none';
+                document.getElementById('testPreview').style.display = 'block';
+                document.getElementById('testCard').classList.add('has-image');
+                updateCompareButton();
+            };
+            testImg.src = testCanvas.toDataURL();
+
+            state.isMock = true;
+            document.getElementById('mockNotice').style.display = 'flex';
+        }
+
+        // ============================================
+        // SIGNATURE COMPARISON ENGINE
+        // ============================================
+        function startComparison() {
+            if (!state.referenceImage || !state.testImage) return;
+
+            // Show progress
+            const progress = document.getElementById('analysisProgress');
+            progress.classList.add('visible');
+            document.getElementById('resultsPanel').classList.remove('visible');
+            document.getElementById('viewControls').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+
+            const steps = [
+                'Preprocessing images...',
+                'Normalizing dimensions...',
+                'Extracting stroke features...',
+                'Computing pixel differences...',
+                'Analyzing structural similarity...',
+                'Generating heatmap...',
+                'Finalizing results...'
+            ];
+
+            let stepIndex = 0;
+            const progressFill = document.getElementById('progressFill');
+            const progressStep = document.getElementById('progressStep');
+
+            const interval = setInterval(() => {
+                stepIndex++;
+                if (stepIndex < steps.length) {
+                    progressStep.textContent = steps[stepIndex];
+                    progressFill.style.width = ((stepIndex + 1) / steps.length * 100) + '%';
+                }
+            }, 300);
+
+            // Run the actual comparison after a brief delay for UX
+            setTimeout(() => {
+                clearInterval(interval);
+                progressFill.style.width = '100%';
+                progressStep.textContent = 'Complete!';
+
+                performComparison();
+
+                setTimeout(() => {
+                    progress.classList.remove('visible');
+                    document.getElementById('resultsPanel').classList.add('visible');
+                    document.getElementById('viewControls').style.display = 'flex';
+                    state.comparisonDone = true;
+                    animateResults();
+                }, 400);
+            }, 2200);
+        }
+
+        function performComparison() {
+            /**
+             * Core comparison logic:
+             * 1. Normalize both signatures to same dimensions
+             * 2. Convert to grayscale
+             * 3. Apply threshold (binarize)
+             * 4. Compute pixel-level similarity
+             * 5. Compute structural similarity (block-based)
+             * 6. Generate difference map for heatmap
+             */
+
+            // Use a standard canvas size for comparison
+            const W = 500;
+            const H = 200;
+            state.canvasWidth = W;
+            state.canvasHeight = H;
+
+            // Create temporary canvases for processing
+            const refCanvas = document.createElement('canvas');
+            const testCanvas = document.createElement('canvas');
+            refCanvas.width = W;
+            refCanvas.height = H;
+            testCanvas.width = W;
+            testCanvas.height = H;
+
+            const refCtx = refCanvas.getContext('2d');
+            const testCtx = testCanvas.getContext('2d');
+
+            // Draw images centered and scaled to fit
+            drawImageFit(refCtx, state.referenceImage, W, H);
+            drawImageFit(testCtx, state.testImage, W, H);
+
+            // Get pixel data
+            const refData = refCtx.getImageData(0, 0, W, H);
+            const testData = testCtx.getImageData(0, 0, W, H);
+
+            state.refImageData = refData;
+            state.testImageData = testData;
+
+            // Convert to grayscale and binarize
+            const refGray = toGrayscale(refData);
+            const testGray = toGrayscale(testData);
+            const refBin = binarize(refGray, 128);
+            const testBin = binarize(testGray, 128);
+
+            // Pixel-level comparison
+            let totalPixels = W * H;
+            let matchPixels = 0;
+            let strokePixelsRef = 0;
+            let strokePixelsTest = 0;
+            let strokeMatch = 0;
+            let diffMap = new Float32Array(totalPixels);
+
+            for (let i = 0; i < totalPixels; i++) {
+                const rVal = refBin[i];
+                const tVal = testBin[i];
+
+                // Count stroke pixels (dark = stroke)
+                if (rVal === 0) strokePixelsRef++;
+                if (tVal === 0) strokePixelsTest++;
+
+                if (rVal === tVal) {
+                    matchPixels++;
+                    if (rVal === 0) strokeMatch++;
+                    diffMap[i] = 0;
+                } else {
+                    // Compute difference intensity using grayscale values
+                    diffMap[i] = Math.abs(refGray[i] - testGray[i]) / 255;
+                }
+            }
+
+            state.diffData = diffMap;
+
+            // Pixel match percentage (overall)
+            const pixelMatch = (matchPixels / totalPixels) * 100;
+
+            // Stroke consistency (how well ink strokes overlap)
+            const totalStroke = Math.max(strokePixelsRef, strokePixelsTest, 1);
+            const strokeConsistency = (strokeMatch / totalStroke) * 100;
+
+            // Structural similarity (block-based)
+            const structuralSim = computeBlockSimilarity(refGray, testGray, W, H, 16);
+
+            // Contour match (edge-based comparison)
+            const refEdges = sobelEdges(refGray, W, H);
+            const testEdges = sobelEdges(testGray, W, H);
+            let edgeMatch = 0;
+            let totalEdge = 0;
+            for (let i = 0; i < totalPixels; i++) {
+                if (refEdges[i] > 30 || testEdges[i] > 30) {
+                    totalEdge++;
+                    if (Math.abs(refEdges[i] - testEdges[i]) < 50) {
+                        edgeMatch++;
+                    }
+                }
+            }
+            const contourMatch = totalEdge > 0 ? (edgeMatch / totalEdge) * 100 : 100;
+
+            // Weighted overall score
+            const overallScore = Math.min(100, Math.max(0,
+                pixelMatch * 0.20 +
+                strokeConsistency * 0.30 +
+                structuralSim * 0.25 +
+                contourMatch * 0.25
+            ));
+
+            const deviation = 100 - overallScore;
+
+            // Determine status
+            let status, statusClass;
+            if (overallScore >= 75) {
+                status = '✓ Likely Match';
+                statusClass = 'status-match';
+            } else if (overallScore >= 50) {
+                status = '⚠ Possible Forgery';
+                statusClass = 'status-warning';
+            } else {
+                status = '✕ Low Match';
+                statusClass = 'status-danger';
+            }
+
+            state.analysisResults = {
+                overallScore: Math.round(overallScore * 10) / 10,
+                pixelMatch: Math.round(pixelMatch * 10) / 10,
+                strokeConsistency: Math.round(strokeConsistency * 10) / 10,
+                structuralSimilarity: Math.round(structuralSim * 10) / 10,
+                contourMatch: Math.round(contourMatch * 10) / 10,
+                deviation: Math.round(deviation * 10) / 10,
+                status: status,
+                statusClass: statusClass
+            };
+
+            // Render initial view
+            renderComparison();
+        }
+
+        // Helper: Draw image fitted & centered in canvas
+        function drawImageFit(ctx, img, W, H) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            const scale = Math.min(W / img.width, H / img.height) * 0.9;
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            const x = (W - drawW) / 2;
+            const y = (H - drawH) / 2;
+
+            ctx.drawImage(img, x, y, drawW, drawH);
+        }
+
+        // Helper: Convert ImageData to grayscale array
+        function toGrayscale(imageData) {
+            const data = imageData.data;
+            const gray = new Float32Array(data.length / 4);
+            for (let i = 0; i < gray.length; i++) {
+                const idx = i * 4;
+                gray[i] = data[idx] * 0.299 + data[idx + 1] * 0.587 + data[idx + 2] * 0.114;
+            }
+            return gray;
+        }
+
+        // Helper: Binarize grayscale array
+        function binarize(gray, threshold) {
+            const bin = new Uint8Array(gray.length);
+            for (let i = 0; i < gray.length; i++) {
+                bin[i] = gray[i] < threshold ? 0 : 255;
+            }
+            return bin;
+        }
+
+        // Helper: Block-based structural similarity
+        function computeBlockSimilarity(refGray, testGray, W, H, blockSize) {
+            let totalBlocks = 0;
+            let totalSim = 0;
+
+            for (let by = 0; by < H; by += blockSize) {
+                for (let bx = 0; bx < W; bx += blockSize) {
+                    let refMean = 0, testMean = 0, count = 0;
+
+                    for (let y = by; y < Math.min(by + blockSize, H); y++) {
+                        for (let x = bx; x < Math.min(bx + blockSize, W); x++) {
+                            const idx = y * W + x;
+                            refMean += refGray[idx];
+                            testMean += testGray[idx];
+                            count++;
+                        }
+                    }
+
+                    refMean /= count;
+                    testMean /= count;
+
+                    let refVar = 0, testVar = 0, covar = 0;
+                    for (let y = by; y < Math.min(by + blockSize, H); y++) {
+                        for (let x = bx; x < Math.min(bx + blockSize, W); x++) {
+                            const idx = y * W + x;
+                            const rd = refGray[idx] - refMean;
+                            const td = testGray[idx] - testMean;
+                            refVar += rd * rd;
+                            testVar += td * td;
+                            covar += rd * td;
+                        }
+                    }
+
+                    refVar /= count;
+                    testVar /= count;
+                    covar /= count;
+
+                    // SSIM formula with stability constants
+                    const C1 = 6.5025, C2 = 58.5225;
+                    const ssim = ((2 * refMean * testMean + C1) * (2 * covar + C2)) /
+                                 ((refMean * refMean + testMean * testMean + C1) * (refVar + testVar + C2));
+
+                    totalSim += Math.max(0, ssim);
+                    totalBlocks++;
+                }
+            }
+
+            return (totalSim / totalBlocks) * 100;
+        }
+
+        // Helper: Sobel edge detection
+        function sobelEdges(gray, W, H) {
+            const edges = new Float32Array(W * H);
+            for (let y = 1; y < H - 1; y++) {
+                for (let x = 1; x < W - 1; x++) {
+                    const idx = y * W + x;
+                    // Horizontal gradient
+                    const gx = -gray[(y-1)*W+(x-1)] + gray[(y-1)*W+(x+1)]
+                             - 2*gray[y*W+(x-1)] + 2*gray[y*W+(x+1)]
+                             - gray[(y+1)*W+(x-1)] + gray[(y+1)*W+(x+1)];
+                    // Vertical gradient
+                    const gy = -gray[(y-1)*W+(x-1)] - 2*gray[(y-1)*W+x] - gray[(y-1)*W+(x+1)]
+                             + gray[(y+1)*W+(x-1)] + 2*gray[(y+1)*W+x] + gray[(y+1)*W+(x+1)];
+
+                    edges[idx] = Math.sqrt(gx * gx + gy * gy);
+                }
+            }
+            return edges;
+        }
+
+        // ============================================
+        // RENDERING
+        // ============================================
+        function renderComparison() {
+            switch (state.currentView) {
+                case 'overlay':
+                    renderOverlay();
+                    break;
+                case 'heatmap':
+                    renderHeatmap();
+                    break;
+                case 'sidebyside':
+                    renderSideBySide();
+                    break;
+            }
+        }
+
+        function renderOverlay() {
+            const canvas = document.getElementById('comparisonCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = state.canvasWidth;
+            const H = state.canvasHeight;
+
+            canvas.width = W;
+            canvas.height = H;
+
+            // Clear
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            // Draw reference
+            drawImageFit(ctx, state.referenceImage, W, H);
+
+            // Overlay test with opacity
+            ctx.globalAlpha = state.opacity / 100;
+            drawImageFit(ctx, state.testImage, W, H);
+            ctx.globalAlpha = 1.0;
+
+            // Apply zoom / pan
+            applyTransform(canvas);
+
+            // Show overlay canvas, hide side-by-side
+            document.getElementById('canvasContainer').style.display = 'block';
+            document.getElementById('sideBySideView').classList.remove('visible');
+            document.getElementById('opacityControl').style.display = 'flex';
+        }
+
+        function renderHeatmap() {
+            const canvas = document.getElementById('comparisonCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = state.canvasWidth;
+            const H = state.canvasHeight;
+
+            canvas.width = W;
+            canvas.height = H;
+
+            if (!state.diffData || !state.refImageData) return;
+
+            // Draw reference as base (faded)
+            const refCanvas = document.createElement('canvas');
+            refCanvas.width = W;
+            refCanvas.height = H;
+            const refCtx = refCanvas.getContext('2d');
+            drawImageFit(refCtx, state.referenceImage, W, H);
+
+            ctx.drawImage(refCanvas, 0, 0);
+            ctx.globalAlpha = 0.3;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            ctx.globalAlpha = 1.0;
+
+            // Create heatmap overlay
+            const heatmapData = ctx.getImageData(0, 0, W, H);
+            const pixels = heatmapData.data;
+            const diffMap = state.diffData;
+
+            // Also get the binarized versions to know where strokes are
+            const refGray = toGrayscale(state.refImageData);
+            const testGray = toGrayscale(state.testImageData);
+            const refBin = binarize(refGray, 128);
+            const testBin = binarize(testGray, 128);
+
+            for (let i = 0; i < W * H; i++) {
+                const idx = i * 4;
+                const isRefStroke = refBin[i] === 0;
+                const isTestStroke = testBin[i] === 0;
+                const diff = diffMap[i];
+
+                if (isRefStroke && isTestStroke) {
+                    // Both have strokes - green (match)
+                    pixels[idx] = 34;      // R
+                    pixels[idx+1] = 197;   // G
+                    pixels[idx+2] = 94;    // B
+                    pixels[idx+3] = 200;   // A
+                } else if (isRefStroke && !isTestStroke) {
+                    // Reference has stroke but test doesn't - red (missing)
+                    pixels[idx] = 220;
+                    pixels[idx+1] = 38;
+                    pixels[idx+2] = 38;
+                    pixels[idx+3] = 180;
+                } else if (!isRefStroke && isTestStroke) {
+                    // Test has stroke but reference doesn't - orange (extra)
+                    pixels[idx] = 245;
+                    pixels[idx+1] = 158;
+                    pixels[idx+2] = 11;
+                    pixels[idx+3] = 180;
+                } else if (diff > 0.05) {
+                    // Subtle differences in background
+                    const intensity = Math.min(diff * 3, 1);
+                    pixels[idx] = Math.floor(255 * intensity);
+                    pixels[idx+1] = Math.floor(100 * (1 - intensity));
+                    pixels[idx+2] = 0;
+                    pixels[idx+3] = Math.floor(80 * intensity);
+                }
+            }
+
+            ctx.putImageData(heatmapData, 0, 0);
+
+            // Add legend
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.fillRect(W - 170, H - 80, 160, 70);
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.strokeRect(W - 170, H - 80, 160, 70);
+
+            ctx.font = '10px -apple-system, sans-serif';
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(W - 160, H - 68, 12, 12);
+            ctx.fillStyle = '#374151';
+            ctx.fillText('Matching Strokes', W - 143, H - 58);
+
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(W - 160, H - 50, 12, 12);
+            ctx.fillStyle = '#374151';
+            ctx.fillText('Missing in Test', W - 143, H - 40);
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(W - 160, H - 32, 12, 12);
+            ctx.fillStyle = '#374151';
+            ctx.fillText('Extra in Test', W - 143, H - 22);
+
+            applyTransform(canvas);
+
+            document.getElementById('canvasContainer').style.display = 'block';
+            document.getElementById('sideBySideView').classList.remove('visible');
+            document.getElementById('opacityControl').style.display = 'none';
+        }
+
+        function renderSideBySide() {
+            const refCanvas = document.getElementById('sideRefCanvas');
+            const testCanvas = document.getElementById('sideTestCanvas');
+            const W = state.canvasWidth;
+            const H = state.canvasHeight;
+
+            refCanvas.width = W;
+            refCanvas.height = H;
+            testCanvas.width = W;
+            testCanvas.height = H;
+
+            const refCtx = refCanvas.getContext('2d');
+            const testCtx = testCanvas.getContext('2d');
+
+            drawImageFit(refCtx, state.referenceImage, W, H);
+            drawImageFit(testCtx, state.testImage, W, H);
+
+            // Hide main canvas, show side by side
+            document.getElementById('canvasContainer').style.display = 'none';
+            document.getElementById('sideBySideView').classList.add('visible');
+            document.getElementById('opacityControl').style.display = 'none';
+        }
+
+        function applyTransform(canvas) {
+            const zoom = state.zoom;
+            canvas.style.transform = `translate(calc(-50% + ${state.panX}px), calc(-50% + ${state.panY}px)) scale(${zoom})`;
+        }
+
+        // ============================================
+        // VIEW CONTROLS
+        // ============================================
+        function setView(view) {
+            state.currentView = view;
+
+            // Update button states
+            document.getElementById('overlayBtn').classList.toggle('active', view === 'overlay');
+            document.getElementById('heatmapBtn').classList.toggle('active', view === 'heatmap');
+            document.getElementById('sideBySideBtn').classList.toggle('active', view === 'sidebyside');
+
+            // Update title
+            const titles = {
+                'overlay': 'Overlay Comparison',
+                'heatmap': 'Deviation Heatmap',
+                'sidebyside': 'Side-by-Side Comparison'
+            };
+            document.getElementById('comparisonTitle').textContent = titles[view];
+
+            renderComparison();
+        }
+
+        function updateOpacity(value) {
+            state.opacity = parseInt(value);
+            document.getElementById('opacityValue').textContent = value + '%';
+            if (state.currentView === 'overlay' && state.comparisonDone) {
+                renderOverlay();
+            }
+        }
+
+        // ============================================
+        // ZOOM AND PAN
+        // ============================================
+        function zoomIn() {
+            state.zoom = Math.min(state.zoom + 0.25, 4);
+            updateZoom();
+        }
+
+        function zoomOut() {
+            state.zoom = Math.max(state.zoom - 0.25, 0.5);
+            updateZoom();
+        }
+
+        function resetZoom() {
+            state.zoom = 1;
+            state.panX = 0;
+            state.panY = 0;
+            updateZoom();
+        }
+
+        function updateZoom() {
+            document.getElementById('zoomLevel').textContent = Math.round(state.zoom * 100) + '%';
+            if (state.comparisonDone && state.currentView !== 'sidebyside') {
+                const canvas = document.getElementById('comparisonCanvas');
+                applyTransform(canvas);
+            }
+        }
+
+        // Pan handling
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        canvasContainer.addEventListener('mousedown', (e) => {
+            state.isPanning = true;
+            state.panStartX = e.clientX - state.panX;
+            state.panStartY = e.clientY - state.panY;
+        });
+
+        canvasContainer.addEventListener('mousemove', (e) => {
+            if (!state.isPanning) return;
+            state.panX = e.clientX - state.panStartX;
+            state.panY = e.clientY - state.panStartY;
+            if (state.comparisonDone && state.currentView !== 'sidebyside') {
+                const canvas = document.getElementById('comparisonCanvas');
+                applyTransform(canvas);
+            }
+        });
+
+        canvasContainer.addEventListener('mouseup', () => { state.isPanning = false; });
+        canvasContainer.addEventListener('mouseleave', () => { state.isPanning = false; });
+
+        // Mouse wheel zoom
+        canvasContainer.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (e.deltaY < 0) {
+                state.zoom = Math.min(state.zoom + 0.1, 4);
+            } else {
+                state.zoom = Math.max(state.zoom - 0.1, 0.5);
+            }
+            updateZoom();
+        }, { passive: false });
+
+        // ============================================
+        // ANIMATE RESULTS
+        // ============================================
+        function animateResults() {
+            const results = state.analysisResults;
+            if (!results) return;
+
+            // Animate score ring
+            const scoreRing = document.getElementById('scoreRing');
+            const circumference = 2 * Math.PI * 78; // ~490
+            const offset = circumference - (results.overallScore / 100) * circumference;
+
+            // Set color based on score
+            let ringColor;
+            if (results.overallScore >= 75) ringColor = '#059669';
+            else if (results.overallScore >= 50) ringColor = '#d97706';
+            else ringColor = '#dc2626';
+
+            scoreRing.style.stroke = ringColor;
+            scoreRing.setAttribute('stroke-dasharray', circumference);
+
+            // Trigger animation after a frame
+            requestAnimationFrame(() => {
+                scoreRing.style.strokeDashoffset = offset;
+            });
+
+            // Animate score number
+            animateValue('scoreValue', 0, results.overallScore, 1500, '%');
+
+            // Status badge
+            const badge = document.getElementById('statusBadge');
+            badge.textContent = results.status;
+            badge.className = 'status-badge ' + results.statusClass;
+
+            // Metrics
+            setTimeout(() => {
+                document.getElementById('metricStructural').textContent = results.structuralSimilarity + '%';
+                document.getElementById('metricPixel').textContent = results.pixelMatch + '%';
+                document.getElementById('metricStroke').textContent = results.strokeConsistency + '%';
+                document.getElementById('metricContour').textContent = results.contourMatch + '%';
+                document.getElementById('metricDeviation').textContent = results.deviation + '%';
+
+                // Animate bars
+                document.getElementById('metricPixelBar').style.width = results.pixelMatch + '%';
+                document.getElementById('metricStrokeBar').style.width = results.strokeConsistency + '%';
+                document.getElementById('metricContourBar').style.width = results.contourMatch + '%';
+
+                // Color bars based on value
+                setBarColor('metricPixelBar', results.pixelMatch);
+                setBarColor('metricStrokeBar', results.strokeConsistency);
+                setBarColor('metricContourBar', results.contourMatch);
+            }, 300);
+        }
+
+        function setBarColor(id, value) {
+            const el = document.getElementById(id);
+            if (value >= 75) el.style.background = 'var(--success)';
+            else if (value >= 50) el.style.background = 'var(--warning)';
+            else el.style.background = 'var(--danger)';
+        }
+
+        function animateValue(elementId, start, end, duration, suffix) {
+            const el = document.getElementById(elementId);
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Ease out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round((start + (end - start) * eased) * 10) / 10;
+
+                el.innerHTML = current + '<span class="score-unit">' + suffix + '</span>';
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // ============================================
+        // RESET
+        // ============================================
+        function resetAll() {
+            state.referenceImage = null;
+            state.testImage = null;
+            state.refImageData = null;
+            state.testImageData = null;
+            state.comparisonDone = false;
+            state.currentView = 'overlay';
+            state.opacity = 50;
+            state.zoom = 1;
+            state.panX = 0;
+            state.panY = 0;
+            state.analysisResults = null;
+            state.diffData = null;
+            state.isMock = false;
+
+            // Reset UI
+            document.getElementById('refInput').value = '';
+            document.getElementById('testInput').value = '';
+            document.getElementById('refPlaceholder').style.display = 'block';
+            document.getElementById('refPreview').style.display = 'none';
+            document.getElementById('testPlaceholder').style.display = 'block';
+            document.getElementById('testPreview').style.display = 'none';
+            document.getElementById('refCard').classList.remove('has-image');
+            document.getElementById('testCard').classList.remove('has-image');
+            document.getElementById('resultsPanel').classList.remove('visible');
+            document.getElementById('viewControls').style.display = 'none';
+            document.getElementById('analysisProgress').classList.remove('visible');
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('mockNotice').style.display = 'flex';
+
+            // Reset slider
+            document.getElementById('opacitySlider').value = 50;
+            document.getElementById('opacityValue').textContent = '50%';
+            document.getElementById('zoomLevel').textContent = '100%';
+
+            // Reset score ring
+            document.getElementById('scoreRing').style.strokeDashoffset = 490;
+            document.getElementById('scoreValue').innerHTML = '0<span class="score-unit">%</span>';
+
+            // Reset buttons
+            setView('overlay');
+            updateCompareButton();
+
+            // Reset metrics
+            document.getElementById('metricStructural').textContent = '—';
+            document.getElementById('metricPixel').textContent = '—';
+            document.getElementById('metricStroke').textContent = '—';
+            document.getElementById('metricContour').textContent = '—';
+            document.getElementById('metricDeviation').textContent = '—';
+            document.getElementById('metricPixelBar').style.width = '0%';
+            document.getElementById('metricStrokeBar').style.width = '0%';
+            document.getElementById('metricContourBar').style.width = '0%';
+
+            // Reset progress
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        // ============================================
+        // EXPORT
+        // ============================================
+        function exportResult() {
+            if (!state.comparisonDone || !state.analysisResults) return;
+
+            const results = state.analysisResults;
+
+            // Create export canvas
+            const exportCanvas = document.createElement('canvas');
+            const exportW = 900;
+            const exportH = 600;
+            exportCanvas.width = exportW;
+            exportCanvas.height = exportH;
+            const ctx = exportCanvas.getContext('2d');
+
+            // Background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, exportW, exportH);
+
+            // Header bar
+            ctx.fillStyle = '#1f2937';
+            ctx.fillRect(0, 0, exportW, 60);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 20px -apple-system, sans-serif';
+            ctx.fillText('SignVerify Pro — Comparison Report', 20, 38);
+
+            // Timestamp
+            ctx.font = '12px -apple-system, sans-serif';
+            ctx.fillStyle = '#9ca3af';
+            ctx.textAlign = 'right';
+            ctx.fillText(new Date().toLocaleString(), exportW - 20, 38);
+            ctx.textAlign = 'left';
+
+            // Reference image
+            ctx.fillStyle = '#f3f4f6';
+            ctx.fillRect(20, 80, 400, 180);
+            drawImageFit2(ctx, state.referenceImage, 20, 80, 400, 180);
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.strokeRect(20, 80, 400, 180);
+            ctx.font = '11px -apple-system, sans-serif';
+            ctx.fillStyle = '#6b7280';
+            ctx.fillText('REFERENCE SIGNATURE', 20, 275);
+
+            // Test image
+            ctx.fillStyle = '#f3f4f6';
+            ctx.fillRect(20, 295, 400, 180);
+            drawImageFit2(ctx, state.testImage, 20, 295, 400, 180);
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.strokeRect(20, 295, 400, 180);
+            ctx.fillStyle = '#6b7280';
+            ctx.fillText('TEST SIGNATURE', 20, 490);
+
+            // Results panel
+            const rx = 450;
+            ctx.fillStyle = '#f9fafb';
+            ctx.fillRect(rx, 80, 430, 395);
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.strokeRect(rx, 80, 430, 395);
+
+            // Score
+            ctx.font = 'bold 60px -apple-system, sans-serif';
+            ctx.fillStyle = results.overallScore >= 75 ? '#059669' : results.overallScore >= 50 ? '#d97706' : '#dc2626';
+            ctx.textAlign = 'center';
+            ctx.fillText(results.overallScore + '%', rx + 215, 170);
+
+            ctx.font = '14px -apple-system, sans-serif';
+            ctx.fillStyle = '#6b7280';
+            ctx.fillText('SIMILARITY SCORE', rx + 215, 195);
+
+            // Status
+            ctx.font = 'bold 16px -apple-system, sans-serif';
+            ctx.fillStyle = results.overallScore >= 75 ? '#059669' : results.overallScore >= 50 ? '#d97706' : '#dc2626';
+            ctx.fillText(results.status, rx + 215, 230);
+
+            // Metrics
+            ctx.textAlign = 'left';
+            ctx.font = '13px -apple-system, sans-serif';
+            const metrics = [
+                ['Structural Similarity', results.structuralSimilarity + '%'],
+                ['Pixel Match', results.pixelMatch + '%'],
+                ['Stroke Consistency', results.strokeConsistency + '%'],
+                ['Contour Match', results.contourMatch + '%'],
+                ['Deviation', results.deviation + '%'],
+            ];
+
+            let my = 270;
+            metrics.forEach(([label, value]) => {
+                ctx.fillStyle = '#6b7280';
+                ctx.fillText(label, rx + 30, my);
+                ctx.fillStyle = '#1f2937';
+                ctx.font = 'bold 13px -apple-system, sans-serif';
+                ctx.fillText(value, rx + 350, my);
+                ctx.font = '13px -apple-system, sans-serif';
+
+                // Divider
+                ctx.beginPath();
+                ctx.moveTo(rx + 30, my + 10);
+                ctx.lineTo(rx + 400, my + 10);
+                ctx.strokeStyle = '#f3f4f6';
+                ctx.stroke();
+
+                my += 35;
+            });
+
+            // Footer
+            ctx.fillStyle = '#f3f4f6';
+            ctx.fillRect(0, exportH - 35, exportW, 35);
+            ctx.font = '10px -apple-system, sans-serif';
+            ctx.fillStyle = '#9ca3af';
+            ctx.textAlign = 'center';
+            ctx.fillText('Generated by SignVerify Pro — Client-Side Signature Verification System — ' + new Date().toLocaleDateString(), exportW / 2, exportH - 14);
+
+            // Download
+            const link = document.createElement('a');
+            link.download = 'signature-comparison-report.png';
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function drawImageFit2(ctx, img, x, y, w, h) {
+            const scale = Math.min(w / img.width, h / img.height) * 0.9;
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            const dx = x + (w - dw) / 2;
+            const dy = y + (h - dh) / 2;
+            ctx.drawImage(img, dx, dy, dw, dh);
+        }
+
+        // ============================================
+        // DRAG & DROP SUPPORT
+        // ============================================
+        function setupDragDrop(cardId, type) {
+            const card = document.getElementById(cardId);
+
+            card.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                card.style.borderColor = 'var(--primary)';
+                card.style.background = 'var(--primary-bg)';
+            });
+
+            card.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                card.style.borderColor = '';
+                card.style.background = '';
+            });
+
+            card.addEventListener('drop', (e) => {
+                e.preventDefault();
+                card.style.borderColor = '';
+                card.style.background = '';
+
+                const file = e.dataTransfer.files[0];
+                if (!file) return;
+
+                const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please upload a PNG, JPG, or JPEG image.');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        if (type === 'reference') {
+                            state.referenceImage = img;
+                            document.getElementById('refImage').src = ev.target.result;
+                            document.getElementById('refPlaceholder').style.display = 'none';
+                            document.getElementById('refPreview').style.display = 'block';
+                            card.classList.add('has-image');
+                        } else {
+                            state.testImage = img;
+                            document.getElementById('testImage').src = ev.target.result;
+                            document.getElementById('testPlaceholder').style.display = 'none';
+                            document.getElementById('testPreview').style.display = 'block';
+                            card.classList.add('has-image');
+                        }
+                        updateCompareButton();
+                        state.isMock = false;
+                        document.getElementById('mockNotice').style.display = 'none';
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        setupDragDrop('refCard', 'reference');
+        setupDragDrop('testCard', 'test');
+
+        // ============================================
+        // INITIALIZE WITH MOCK DATA
+        // ============================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadMockSignatures();
+        });
+    </script>
+</body>
+</html>
